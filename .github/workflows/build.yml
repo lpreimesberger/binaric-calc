@@ -71,7 +71,7 @@ jobs:
           CAT_KEY: ${{ secrets.CAT_KEY }}
         run: sh scripts/publish.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.compiler.outputs.run
         with:
           name: bcalc-${{ steps.compiler.outputs.tag }}
