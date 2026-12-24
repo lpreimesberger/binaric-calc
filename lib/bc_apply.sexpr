@@ -1,0 +1,25 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_apply(op, a, b) -> (i64 err, i64 r): op is ASCII + - * /; |r| < 10^18 or err 2
+(program [] ((%op i64) (%a i64) (%b i64)) -> (i64 i64)
+  (%na (prim lt %a 0))
+  (%nb (prim lt %b 0))
+  (%ma (select %na (prim sub 0 %a) %a))
+  (%mb (select %nb (prim sub 0 %b) %b))
+  (%neg (select %na (prim not %nb) %nb))
+  (%addsub (prim or (prim eq %op 43) (prim eq %op 45)))
+  ((%e %v)
+    (if %addsub
+      (then
+        (%rhs (select (prim eq %op 45) (prim sub 0 %b) %b))
+        (results 0 (prim add %a %rhs)))
+      (else
+        ((%e1 %v1)
+          (if (prim eq %op 42)
+            (then ((%me %mr) (call @bc_mul %ma %mb)) (results %me %mr))
+            (else ((%de %dr) (call @bc_div %ma %mb)) (results %de %dr))))
+        (results %e1 (select %neg (prim sub 0 %v1) %v1)))))
+  (%over (prim or (prim lt 999999999999999999 %v) (prim lt %v -999999999999999999)))
+  (%err (select %over 2 %e))
+  (%bad (prim not (prim eq %err 0)))
+  (results %err (select %bad 0 %v)))

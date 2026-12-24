@@ -1,0 +1,12 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_key_rect(i64 idx, sw, sh) -> (x, y, w, h): key idx of a 4x5 grid under the display
+(program [] ((%i i64) (%sw i64) (%sh i64)) -> (i64 i64 i64 i64)
+  ((%k0 %col) (prim rem_s %i 4))
+  ((%k1 %row) (prim div_s %i 4))
+  ; margin 12, gap 8, grid starts at y 148
+  ((%k2 %w) (prim div_s (prim sub %sw 48) 4))
+  ((%k3 %h) (prim div_s (prim sub %sh 192) 5))
+  (%x (prim add 12 (prim mul %col (prim add %w 8))))
+  (%y (prim add 148 (prim mul %row (prim add %h 8))))
+  (results %x %y %w %h))

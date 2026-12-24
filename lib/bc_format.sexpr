@@ -1,0 +1,22 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_format(i64 v) -> (str): fixed point (scale 10^6) to shortest decimal text
+(program [] ((%v i64)) -> (str)
+  (%neg (prim lt %v 0))
+  (%m (select %neg (prim sub 0 %v) %v))
+  ((%k0 %ip) (prim div_s %m 1000000))
+  ((%k1 %fp) (prim rem_s %m 1000000))
+  (%fs (prim str_as_bytes (prim i64_to_str (prim add %fp 1000000))))
+  (%end
+    (theta ((%e i64 7))
+      ((%ok %c) (prim bytes_at %fs (prim sub %e 1)))
+      (%trim (prim and (prim lt 1 %e) (prim eq %c 48)))
+      (%e2 (select %trim (prim sub %e 1) %e))
+      (results %trim %e2)))
+  ((%s0 %digits) (prim bytes_slice %fs 1 (prim sub %end 1)))
+  ((%s1 %frac) (prim str_from_bytes %digits))
+  (%dotted (prim str_concat "." %frac))
+  (%tail (select (prim lt 1 %end) %dotted ""))
+  (%sign (select %neg "-" ""))
+  (%out (prim str_concat %sign (prim i64_to_str %ip) %tail))
+  (results %out))

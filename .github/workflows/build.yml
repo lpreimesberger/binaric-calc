@@ -1,0 +1,94 @@
+# Test, build, sign and publish bcalc when main changes or a new Binaric compiler is released.
+name: build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # The compiler lives in another repo, so poll its releases.
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      COMPILER_REPO: lpreimesberger/Binaric
+      ASSET: binaric-x86_64-unknown-linux-gnu.tar.gz
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the newest compiler release
+        id: compiler
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Newest by publish time, pre-releases included, that has our asset.
+          tag=$(gh api "repos/$COMPILER_REPO/releases?per_page=100" --jq \
+            "[.[] | select(.draft|not) | select(any(.assets[]; .name == \"$ASSET\"))] | sort_by(.published_at) | last | .tag_name")
+          test -n "$tag" && test "$tag" != null
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$tag" = "$(cat .binaric-version 2>/dev/null)" ]; then
+            echo "Compiler $tag already built; nothing to do."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the compiler
+        if: steps.compiler.outputs.run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.compiler.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/binaric"
+          gh release download "$TAG" --repo "$COMPILER_REPO" --pattern "$ASSET" --dir "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP/$ASSET" -C "$RUNNER_TEMP/binaric"
+          echo "$RUNNER_TEMP/binaric" >> "$GITHUB_PATH"
+
+      - name: Compile from source and test
+        if: steps.compiler.outputs.run
+        run: |
+          set -euo pipefail
+          binaric version
+          binaric project import-dir lib
+          binaric store put app/bcalc.sexpr --name bcalc
+          binaric project test
+          binaric project build --all
+
+      - name: Sign and publish
+        if: steps.compiler.outputs.run
+        env:
+          AUT_KEY: ${{ secrets.AUT_KEY }}
+          CAT_KEY: ${{ secrets.CAT_KEY }}
+        run: sh scripts/publish.sh
+
+      - uses: actions/upload-artifact@v4
+        if: steps.compiler.outputs.run
+        with:
+          name: bcalc-${{ steps.compiler.outputs.tag }}
+          path: dist/bcalc.bnr
+
+      - name: Record the result
+        if: steps.compiler.outputs.run
+        env:
+          TAG: ${{ steps.compiler.outputs.tag }}
+        run: |
+          set -euo pipefail
+          echo "$TAG" > .binaric-version
+          git add .binaric-version
+          if [ -d catalog-src ]; then git add catalog-src docs; fi
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "ci: built with Binaric $TAG"
+          git pull --rebase --autostash
+          git push

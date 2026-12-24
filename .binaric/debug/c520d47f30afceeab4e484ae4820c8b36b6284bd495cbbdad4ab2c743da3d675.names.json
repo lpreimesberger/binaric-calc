@@ -1,0 +1,9 @@
+{
+  "region_args": {
+    "0:0": "%entry",
+    "0:1": "%err"
+  },
+  "node_outputs": {
+    "6:0": "%msg"
+  }
+}

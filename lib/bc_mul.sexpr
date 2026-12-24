@@ -1,0 +1,19 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_mul(a, b) -> (i64 err, i64 r): fixed point product of magnitudes, a b >= 0; err 2 = overflow
+(program [] ((%a i64) (%b i64)) -> (i64 i64)
+  ((%k0 %ah) (prim div_s %a 1000000))
+  ((%k1 %al) (prim rem_s %a 1000000))
+  ((%k2 %bh) (prim div_s %b 1000000))
+  ((%k3 %bl) (prim rem_s %b 1000000))
+  ((%k4 %lim) (prim div_s 1000000000000 %bh))
+  (%big (prim and (prim not (prim eq %bh 0)) (prim lt %lim %ah)))
+  ((%err %r)
+    (if %big
+      (then (results 2 0))
+      (else
+        (%hh (prim mul (prim mul %ah %bh) 1000000))
+        (%mid (prim add (prim mul %ah %bl) (prim mul %al %bh)))
+        ((%k5 %low) (prim div_s (prim add (prim mul %al %bl) 500000) 1000000))
+        (results 0 (prim add (prim add %hh %mid) %low)))))
+  (results %err %r))

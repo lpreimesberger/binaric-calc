@@ -1,0 +1,12 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_key_at(px, py, sw, sh) -> (i64): index of the key under the pointer, or -1
+(program [] ((%px i64) (%py i64) (%sw i64) (%sh i64)) -> (i64)
+  ((%i1 %found)
+    (theta ((%i i64 0) (%f i64 -1))
+      ((%x %y %w %h) (call @bc_key_rect %i %sw %sh))
+      (%hit (call @cu_hit %px %py %x %y %w %h))
+      (%f2 (select %hit %i %f))
+      (%i2 (prim add %i 1))
+      (results (prim lt %i2 20) %i2 %f2)))
+  (results %found))

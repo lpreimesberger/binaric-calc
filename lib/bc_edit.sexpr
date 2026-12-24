@@ -1,0 +1,17 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_edit(str entry, i64 key) -> (str): backspace (60) drops a character; negate (126) toggles the sign
+(program [] ((%entry str) (%key i64)) -> (str)
+  (%b (prim str_as_bytes %entry))
+  (%n (prim bytes_len %b))
+  ((%k0 %first) (prim bytes_at %b 0))
+  (%isneg (prim eq %first 45))
+  ((%k1 %cut) (prim bytes_slice %b 0 (prim sub %n 1)))
+  ((%k2 %short) (prim str_from_bytes %cut))
+  (%gone (prim or (prim str_eq %short "") (prim str_eq %short "-")))
+  (%bs (select %gone "0" %short))
+  ((%k3 %rest) (prim bytes_slice %b 1 (prim sub %n 1)))
+  ((%k4 %pos) (prim str_from_bytes %rest))
+  (%withminus (prim str_concat "-" %entry))
+  (%flip (select %isneg %pos %withminus))
+  (results (select (prim eq %key 60) %bs %flip)))

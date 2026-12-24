@@ -1,0 +1,28 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_div(a, b) -> (i64 err, i64 r): fixed point quotient of magnitudes, a b >= 0; err 1 = by zero, 2 = overflow
+(program [] ((%a i64) (%b i64)) -> (i64 i64)
+  (%zero (prim eq %b 0))
+  ((%err %r)
+    (if %zero
+      (then (results 1 0))
+      (else
+        ((%k0 %q0) (prim div_s %a %b))
+        ((%k1 %r0) (prim rem_s %a %b))
+        (%big (prim lt 999999999999 %q0))
+        ((%e2 %v2)
+          (if %big
+            (then (results 2 0))
+            (else
+              ; long division, six places; rem*10 can pass i64 max but fits u64
+              ((%i1 %q %m)
+                (theta ((%i i64 0) (%qq i64 %q0) (%mm i64 %r0))
+                  (%t (prim mul %mm 10))
+                  ((%u0 %d) (prim div_u %t %b))
+                  ((%u1 %m2) (prim rem_u %t %b))
+                  (%i2 (prim add %i 1))
+                  (results (prim lt %i2 6) %i2 (prim add (prim mul %qq 10) %d) %m2)))
+              (%up (prim not (prim lt (prim mul %m 2) %b)))
+              (results 0 (prim add %q (select %up 1 0))))))
+        (results %e2 %v2))))
+  (results %err %r))

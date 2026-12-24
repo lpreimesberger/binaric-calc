@@ -1,0 +1,85 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_press(entry, acc, op, typing, err, lop, larg, key) -> the same seven state values after one key
+; keys are ASCII: 0-9 . + - * / = % C, '<' backspace, '~' negate
+(program [] ((%entry str) (%acc i64) (%op i64) (%typing bool) (%err i64) (%lop i64) (%larg i64) (%key i64)) -> (str i64 i64 bool i64 i64 i64)
+  (%digit (prim or (prim and (prim lt 47 %key) (prim lt %key 58)) (prim eq %key 46)))
+  (%failed (prim not (prim eq %err 0)))
+  (%reset (prim or (prim eq %key 67) (prim and %failed %digit)))
+  (%e0 (select %reset "0" %entry))
+  (%a0 (select %reset 0 %acc))
+  (%o0 (select %reset 0 %op))
+  (%t0 (select %reset false %typing))
+  (%r0 (select %reset 0 %err))
+  (%l0 (select %reset 0 %lop))
+  (%g0 (select %reset 0 %larg))
+  (%arith (prim or (prim or (prim eq %key 43) (prim eq %key 45)) (prim or (prim eq %key 42) (prim eq %key 47))))
+  (%live (prim eq %r0 0))
+  ((%e1 %a1 %o1 %t1 %r1 %l1 %g1)
+    (if (prim and %digit %live)
+      (then
+        (%typed (call @bc_type %e0 %t0 %key))
+        (results %typed %a0 %o0 true %r0 %l0 %g0))
+      (else
+        ((%e2 %a2 %o2 %t2 %r2 %l2 %g2)
+          (if (prim and %arith %live)
+            (then
+              (%cur (call @bc_parse %e0))
+              (%first (prim eq %o0 0))
+              (%chain (prim and (prim not %first) %t0))
+              ((%ce %cv)
+                (if %chain
+                  (then ((%x %y) (call @bc_apply %o0 %a0 %cur)) (results %x %y))
+                  (else (results 0 (select %first %cur %a0)))))
+              (%shown (call @bc_format %cv))
+              (%ne (select %chain %shown %e0))
+              (results %ne %cv %key false %ce %l0 %g0))
+            (else
+              ((%e3 %a3 %o3 %t3 %r3 %l3 %g3)
+                (if (prim and (prim eq %key 61) %live)
+                  (then
+                    (%cur (call @bc_parse %e0))
+                    (%pending (prim not (prim eq %o0 0)))
+                    (%use (select %pending %o0 %l0))
+                    (%lhs (select %pending %a0 %cur))
+                    (%rhs (select %pending %cur %g0))
+                    (%none (prim eq %use 0))
+                    ((%ce %cv)
+                      (if %none
+                        (then (results 0 %cur))
+                        (else ((%x %y) (call @bc_apply %use %lhs %rhs)) (results %x %y))))
+                    (%shown (call @bc_format %cv))
+                    (results %shown 0 0 false %ce %use %rhs))
+                  (else
+                    ((%e4 %t4 %r4)
+                      (if (prim and (prim eq %key 37) %live)
+                        (then
+                          (%cur (call @bc_parse %e0))
+                          ((%pe %pv) (call @bc_apply 47 %cur 100000000))
+                          (%rel (prim or (prim eq %o0 43) (prim eq %o0 45)))
+                          ((%qe %qv)
+                            (if %rel
+                              (then ((%x %y) (call @bc_apply 42 %a0 %pv)) (results %x %y))
+                              (else (results %pe %pv))))
+                          (%shown (call @bc_format %qv))
+                          (results %shown true %qe))
+                        (else
+                          (%bs (prim and (prim eq %key 60) %t0))
+                          (%ng (prim and (prim eq %key 126) %live))
+                          (%edit (prim or %bs %ng))
+                          ((%e5 %t5)
+                            (if %edit
+                              (then
+                                ; negate straight after an operator starts a new negative number
+                                (%fresh (prim and %ng (prim and (prim not %t0) (prim not (prim eq %o0 0)))))
+                                (%zeroed (prim and %ng (prim and (prim not %t0) (prim str_eq %e0 "0"))))
+                                (%edited (call @bc_edit %e0 %key))
+                                (%kept (select (prim and %zeroed (prim not %fresh)) %e0 %edited))
+                                (%out (select %fresh "-0" %kept))
+                                (results %out (prim or %t0 %fresh)))
+                              (else (results %e0 %t0))))
+                          (results %e5 %t5 %r0))))
+                    (results %e4 %a0 %o0 %t4 %r4 %l0 %g0))))
+              (results %e3 %a3 %o3 %t3 %r3 %l3 %g3))))
+        (results %e2 %a2 %o2 %t2 %r2 %l2 %g2))))
+  (results %e1 %a1 %o1 %t1 %r1 %l1 %g1))

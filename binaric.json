@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "name": "binaric-calc",
+  "license": "MIT",
+  "copyright": [
+    "Copyright (c) 2026 Creative Artistic Technology Camp"
+  ],
+  "store": ".binaric",
+  "roots": {
+    "bc_apply": "bc_apply",
+    "bc_div": "bc_div",
+    "bc_edit": "bc_edit",
+    "bc_format": "bc_format",
+    "bc_frame": "bc_frame",
+    "bc_key_at": "bc_key_at",
+    "bc_key_rect": "bc_key_rect",
+    "bc_mul": "bc_mul",
+    "bc_parse": "bc_parse",
+    "bc_press": "bc_press",
+    "bc_script": "bc_script",
+    "bc_shown": "bc_shown",
+    "bc_type": "bc_type",
+    "bcalc": "bcalc"
+  },
+  "targets": {
+    "app": {
+      "kind": "bundle",
+      "roots": [
+        "bcalc"
+      ],
+      "out": "dist/bcalc.bnr"
+    }
+  },
+  "tests": [
+    {
+      "name": "k00",
+      "root": "bc_script",
+      "args": [
+        "12+34="
+      ],
+      "expect_str": "46"
+    },
+    {
+      "name": "k01",
+      "root": "bc_script",
+      "args": [
+        "2+3*4="
+      ],
+      "expect_str": "20"
+    },
+    {
+      "name": "k02",
+      "root": "bc_script",
+      "args": [
+        "0.1+0.2="
+      ],
+      "expect_str": "0.3"
+    },
+    {
+      "name": "k03",
+      "root": "bc_script",
+      "args": [
+        "7/2="
+      ],
+      "expect_str": "3.5"
+    },
+    {
+      "name": "k04",
+      "root": "bc_script",
+      "args": [
+        "1/3="
+      ],
+      "expect_str": "0.333333"
+    },
+    {
+      "name": "k05",
+      "root": "bc_script",
+      "args": [
+        "2/3="
+      ],
+      "expect_str": "0.666667"
+    },
+    {
+      "name": "k06",
+      "root": "bc_script",
+      "args": [
+        "1/0="
+      ],
+      "expect_str": "Divide by zero"
+    },
+    {
+      "name": "k07",
+      "root": "bc_script",
+      "args": [
+        "1/0=5"
+      ],
+      "expect_str": "5"
+    },
+    {
+      "name": "k08",
+      "root": "bc_script",
+      "args": [
+        "1/0=+"
+      ],
+      "expect_str": "Divide by zero"
+    },
+    {
+      "name": "k09",
+      "root": "bc_script",
+      "args": [
+        "1/0=C"
+      ],
+      "expect_str": "0"
+    },
+    {
+      "name": "k10",
+      "root": "bc_script",
+      "args": [
+        "5-8="
+      ],
+      "expect_str": "-3"
+    },
+    {
+      "name": "k11",
+      "root": "bc_script",
+      "args": [
+        "3~*4="
+      ],
+      "expect_str": "-12"
+    },
+    {
+      "name": "k12",
+      "root": "bc_script",
+      "args": [
+        "6*~7="
+      ],
+      "expect_str": "-42"
+    },
+    {
+      "name": "k13",
+      "root": "bc_script",
+      "args": [
+        "6/~4="
+      ],
+      "expect_str": "-1.5"
+    },
+    {
+      "name": "k14",
+      "root": "bc_script",
+      "args": [
+        "5+="
+      ],
+      "expect_str": "10"
+    },
+    {
+      "name": "k15",
+      "root": "bc_script",
+      "args": [
+        "2+3=="
+      ],
+      "expect_str": "8"
+    },
+    {
+      "name": "k16",
+      "root": "bc_script",
+      "args": [
+        "2+3=+1="
+      ],
+      "expect_str": "6"
+    },
+    {
+      "name": "k17",
+      "root": "bc_script",
+      "args": [
+        "2+3=9="
+      ],
+      "expect_str": "12"
+    },
+    {
+      "name": "k18",
+      "root": "bc_script",
+      "args": [
+        "5+*3="
+      ],
+      "expect_str": "15"
+    },
+    {
+      "name": "k19",
+      "root": "bc_script",
+      "args": [
+        "200+10%="
+      ],
+      "expect_str": "220"
+    },
+    {
+      "name": "k20",
+      "root": "bc_script",
+      "args": [
+        "50%"
+      ],
+      "expect_str": "0.5"
+    },
+    {
+      "name": "k21",
+      "root": "bc_script",
+      "args": [
+        "80*25%="
+      ],
+      "expect_str": "20"
+    },
+    {
+      "name": "k22",
+      "root": "bc_script",
+      "args": [
+        "123<"
+      ],
+      "expect_str": "12"
+    },
+    {
+      "name": "k23",
+      "root": "bc_script",
+      "args": [
+        "1<<<"
+      ],
+      "expect_str": "0"
+    },
+    {
+      "name": "k24",
+      "root": "bc_script",
+      "args": [
+        "5~<"
+      ],
+      "expect_str": "0"
+    },
+    {
+      "name": "k25",
+      "root": "bc_script",
+      "args": [
+        "1.50"
+      ],
+      "expect_str": "1.50"
+    },
+    {
+      "name": "k26",
+      "root": "bc_script",
+      "args": [
+        "1..5"
+      ],
+      "expect_str": "1.5"
+    },
+    {
+      "name": "k27",
+      "root": "bc_script",
+      "args": [
+        ".5+.25="
+      ],
+      "expect_str": "0.75"
+    },
+    {
+      "name": "k28",
+      "root": "bc_script",
+      "args": [
+        "007"
+      ],
+      "expect_str": "7"
+    },
+    {
+      "name": "k29",
+      "root": "bc_script",
+      "args": [
+        "0~5"
+      ],
+      "expect_str": "-5"
+    },
+    {
+      "name": "k30",
+      "root": "bc_script",
+      "args": [
+        "999999999999*999999999999="
+      ],
+      "expect_str": "Overflow"
+    },
+    {
+      "name": "k31",
+      "root": "bc_script",
+      "args": [
+        "999999999999+1="
+      ],
+      "expect_str": "Overflow"
+    },
+    {
+      "name": "k32",
+      "root": "bc_script",
+      "args": [
+        "999999999999.999999/1="
+      ],
+      "expect_str": "999999999999.999999"
+    },
+    {
+      "name": "k33",
+      "root": "bc_script",
+      "args": [
+        "1234567890123456"
+      ],
+      "expect_str": "123456789012"
+    },
+    {
+      "name": "k34",
+      "root": "bc_script",
+      "args": [
+        "1.23456789"
+      ],
+      "expect_str": "1.234567"
+    },
+    {
+      "name": "k35",
+      "root": "bc_script",
+      "args": [
+        "999999*999999="
+      ],
+      "expect_str": "999998000001"
+    },
+    {
+      "name": "k36",
+      "root": "bc_script",
+      "args": [
+        "999999999999/.000001="
+      ],
+      "expect_str": "Overflow"
+    },
+    {
+      "name": "k37",
+      "root": "bc_script",
+      "args": [
+        "500000000000/999999999999="
+      ],
+      "expect_str": "0.5"
+    },
+    {
+      "name": "k38",
+      "root": "bc_script",
+      "args": [
+        "0.000001*0.5="
+      ],
+      "expect_str": "0.000001"
+    },
+    {
+      "name": "k39",
+      "root": "bc_script",
+      "args": [
+        "8+2+"
+      ],
+      "expect_str": "10"
+    },
+    {
+      "name": "k40",
+      "root": "bc_script",
+      "args": [
+        "9="
+      ],
+      "expect_str": "9"
+    },
+    {
+      "name": "k41",
+      "root": "bc_script",
+      "args": [
+        "3+4=~"
+      ],
+      "expect_str": "-7"
+    },
+    {
+      "name": "k42",
+      "root": "bc_script",
+      "args": [
+        "5*~"
+      ],
+      "expect_str": "-0"
+    }
+  ]
+}

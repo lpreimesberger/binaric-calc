@@ -1,0 +1,14 @@
+; Copyright (c) 2026 Creative Artistic Technology Camp
+; SPDX-License-Identifier: MIT
+; bc_script(str keys) -> (str): press each ASCII key in turn and return the display; for tests
+(program [] ((%keys str)) -> (str)
+  (%b (prim str_as_bytes %keys))
+  (%n (prim bytes_len %b))
+  ((%i1 %e %a %o %t %r %l %g)
+    (theta ((%i i64 0) (%e0 str "0") (%a0 i64 0) (%o0 i64 0) (%t0 bool false) (%r0 i64 0) (%l0 i64 0) (%g0 i64 0))
+      ((%ok %key) (prim bytes_at %b %i))
+      ((%e1 %a1 %o1 %t1 %r1 %l1 %g1) (call @bc_press %e0 %a0 %o0 %t0 %r0 %l0 %g0 %key))
+      (%i2 (prim add %i 1))
+      (results (prim lt %i2 %n) %i2 %e1 %a1 %o1 %t1 %r1 %l1 %g1)))
+  (%out (call @bc_shown %e %r))
+  (results %out))
